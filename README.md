@@ -1,4 +1,4 @@
-# Bangkok traffic vs pm2.5
+# Bangkok traffic vs PM 2.5
 
 Does heavy traffic (especially trucks and buses) make air worse near Bangkok roads?
 
@@ -14,3 +14,11 @@ using medallion architecture (bronze, silver, gold).
 - `src/analysis/` statistics and models
 - `notebooks/` exploration
 - `dashboard/` dashboard app
+
+## Setup
+
+Create and activate a Python 3.12 environment, then
+
+```bash
+pip install -r requirements.txt
+```
