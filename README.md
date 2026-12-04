@@ -1,6 +1,10 @@
-# bangkok-traffic-pm25
+# Bangkok traffic vs pm2.5
 
 Does heavy traffic (especially trucks and buses) make air worse near Bangkok roads?
+
+Vehicles are counted in Bangkok CCTV images and joined with PM2.5, weather,
+and road data from free public APIs. Data is stored in a DuckLake lakehouse
+using medallion architecture (bronze, silver, gold).
 
 ## Project structure
 - `data/images/` CCTV images (not in Git)
