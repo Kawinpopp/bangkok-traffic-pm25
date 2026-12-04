@@ -22,3 +22,10 @@ Create and activate a Python 3.12 environment, then
 ```bash
 pip install -r requirements.txt
 ```
+
+Run all commands from the project root folder.
+
+Create the data lake:
+```bash
+python -m src.lake
+```
