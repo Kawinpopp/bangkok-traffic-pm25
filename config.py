@@ -11,3 +11,7 @@ LAYERS = ("bronze", "silver", "gold")
 RAW_DIR = Path("data/raw")
 CCTV_ZIP = RAW_DIR / "cctv_images.zip"
 CCTV_INFO_CSV = RAW_DIR / "cctv_info.csv"
+
+# Date range of the CCTV images (from notebooks/01_explore_cctv.ipynb)
+START_DATE = "2026-08-25"   
+END_DATE = "2026-08-31"  
