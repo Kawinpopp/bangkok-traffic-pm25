@@ -7,13 +7,21 @@ and road data from free public APIs. Data is stored in a DuckLake lakehouse
 using medallion architecture (bronze, silver, gold).
 
 ## Project structure
-- `data/images/` CCTV images (not in Git)
+- `data/raw/` images zip and camera list (not in Git)
 - `data/lake/` DuckLake catalog and Parquet files (not in Git)
 - `src/collect/` API scrapers, bronze
 - `src/process/` YOLO counting, silver, gold
 - `src/analysis/` statistics and models
 - `notebooks/` exploration
 - `dashboard/` dashboard app
+
+## Data
+
+### Class dataset (manual download)
+
+Download both files from the course (2110403 DSDE) Google Drive into
+`data/raw/`.
+
 
 ## Setup
 

@@ -6,3 +6,8 @@ LAKE_CATALOG = LAKE_DIR / "catalog.ducklake"
 LAKE_DATA_PATH = LAKE_DIR / "files"
 
 LAYERS = ("bronze", "silver", "gold")
+
+# Class dataset (see README)
+RAW_DIR = Path("data/raw")
+CCTV_ZIP = RAW_DIR / "cctv_images.zip"
+CCTV_INFO_CSV = RAW_DIR / "cctv_info.csv"
