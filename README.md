@@ -37,3 +37,9 @@ Create the data lake:
 ```bash
 python -m src.lake
 ```
+
+## Dashboard
+
+```bash
+streamlit run dashboard/app.py
+```

@@ -5,13 +5,23 @@ import duckdb
 
 from config import LAKE_CATALOG, LAKE_DATA_PATH, LAKE_DIR, LAYERS
 
-def connect():
+def connect(read_only: bool = False) -> duckdb.DuckDBPyConnection:
+    """
+    read_only=False (scripts): creates the lake and schemas if missing.
+    read_only=True (dashboard): never writes; the lake must already exist.
+    """
     if not Path("src").is_dir():
-        raise RuntimeError("Run this from the project root folder")
-
-    LAKE_DIR.mkdir(parents=True, exist_ok=True)
+        raise RuntimeError("Run this from the project root folder (the one containing src/).")
 
     con = duckdb.connect()
+    if read_only:
+        if not LAKE_CATALOG.exists():
+            raise FileNotFoundError("Lake not found. Run the collect scripts first (see README).")
+        con.execute(f"ATTACH 'ducklake:{LAKE_CATALOG.as_posix()}' AS lake (READ_ONLY)")
+        con.execute("USE lake")
+        return con
+
+    LAKE_DIR.mkdir(parents=True, exist_ok=True)
     con.execute(
         f"ATTACH 'ducklake:{LAKE_CATALOG.as_posix()}' AS lake "
         f"(DATA_PATH '{LAKE_DATA_PATH.as_posix()}/')"

@@ -4,3 +4,5 @@ requests==2.34.2
 matplotlib==3.11.2
 pillow==13.0.0
 ipykernel==7.4.0
+pydeck==0.9.3
+streamlit==1.68.0
