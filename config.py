@@ -15,3 +15,10 @@ CCTV_INFO_CSV = RAW_DIR / "cctv_info.csv"
 # Date range of the CCTV images (from notebooks/01_explore_cctv.ipynb)
 START_DATE = "2026-08-25"   
 END_DATE = "2026-08-31"  
+
+# OpenAQ station IDs near cctv cameras.
+OPENAQ_LOCATION_IDS = [
+    225684, 225679, 2352, 225647, 368403, 5545, 225667, 225631,
+    225612, 368396, 225624, 225688, 225622, 225641, 225673, 225614,
+    2375, 225642, 225656, 225689, 225635, 225653, 225633, 225580,
+]
