@@ -230,3 +230,6 @@ __marimo__/
 
 # Editor settings (personal)
 .vscode/
+
+# YOLO model weights (downloaded automatically on first run)
+*.pt
