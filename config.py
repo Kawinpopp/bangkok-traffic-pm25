@@ -32,3 +32,12 @@ VEHICLE_CLASSES = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}   # COCO cla
 CLASS_CONF = {"car": 0.15, "motorcycle": 0.15, "bus": 0.30, "truck": 0.30}
 YOLO_BATCH = 16             # images per model call
 YOLO_SAVE_EVERY = 1000      # write to the lake every N images: safe to stop and resume
+
+# Weather (Open-Meteo archive). Precipitation = total of the PRECEDING hour.
+WEATHER_HOURLY_VARS = [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "precipitation",
+    "wind_speed_10m",
+    "wind_direction_10m",
+]
