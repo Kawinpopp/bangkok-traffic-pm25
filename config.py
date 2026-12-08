@@ -22,3 +22,13 @@ OPENAQ_LOCATION_IDS = [
     225612, 368396, 225624, 225688, 225622, 225641, 225673, 225614,
     2375, 225642, 225656, 225689, 225635, 225653, 225633, 225580,
 ]
+
+# Vehicle counting (YOLO). Chosen in notebooks/03_try_yolo.ipynb, see docs/data_notes.md
+YOLO_MODEL = "yolo11m.pt"   # medium: more vehicles and better classes than n/s, ~28 ms/image on GPU
+YOLO_IMGSZ = 640            # images are only 352x288; larger sizes blur cars into "bus"/"truck"
+VEHICLE_CLASSES = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}   # COCO class ids
+# Minimum confidence per vehicle type. Low-confidence "truck" boxes were mostly
+# buildings, kiosks and railings; low-confidence cars and motorcycles were real.
+CLASS_CONF = {"car": 0.15, "motorcycle": 0.15, "bus": 0.30, "truck": 0.30}
+YOLO_BATCH = 16             # images per model call
+YOLO_SAVE_EVERY = 1000      # write to the lake every N images: safe to stop and resume

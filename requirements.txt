@@ -6,3 +6,6 @@ pillow==13.0.0
 ipykernel==7.4.0
 pydeck==0.9.3
 streamlit==1.68.0
+ultralytics==8.4.230
+ultralytics-platform==0.1.141
+ultralytics-thop==2.2.5
