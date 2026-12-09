@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st
 
 from dashboard.tabs import about, personalities, pm25, prediction, pulse
+from dashboard.data import source as data_source
 
 st.set_page_config(page_title="Bangkok Traffic Pulse", layout="wide")
 
@@ -30,5 +31,6 @@ with st.sidebar:
     if st.button("Reload data"):
         st.cache_data.clear()
     st.caption("Click after running the pipeline again.")
+    st.caption(f"Data source: {data_source()}")
 
 page.run()
