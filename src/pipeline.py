@@ -26,6 +26,7 @@ STEPS = [
     ("build_silver", "src.process.build_silver", "silver.*"),
     ("build_gold", "src.process.build_gold", "gold.*"),
     ("cluster_cameras", "src.analysis.clusters", "gold.camera_cluster (KMeans)"),
+    ("predict_traffic", "src.analysis.predict", "gold.prediction_scores, gold.rain_effect, gold.rain_effect_by_day"),
 ]
 NAMES = [name for name, _, _ in STEPS]
 
