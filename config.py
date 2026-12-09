@@ -49,3 +49,6 @@ NIGHT_END_HOUR = 6
 
 # PM2.5 daily value: a 24 h average must end within this many hours of midnight
 PM25_MAX_SHIFT_HOURS = 3
+
+MIN_USABLE_PER_HOUR = 3
+RAIN_MIN_MM = 0.5

@@ -1,0 +1,72 @@
+"""Silver -> gold"""
+from config import MIN_USABLE_PER_HOUR, RAIN_MIN_MM
+from src.lake import connect
+
+
+def build_camera_hourly(con):
+    con.execute(f"""
+        CREATE OR REPLACE TABLE gold.camera_hourly AS
+        WITH counts AS (
+            SELECT camera_id,
+                   date_trunc('hour', taken_at) AS hour_start,
+                   CAST(taken_at AS DATE) AS date,
+                   isodow(taken_at) AS weekday,  -- 1 = Monday ... 7 = Sunday
+                   hour,
+                   COUNT(*) AS images,
+                   COUNT(*) FILTER (WHERE is_usable) AS usable_images,
+                   AVG(vehicles)   FILTER (WHERE is_usable) AS vehicles,
+                   AVG(car)        FILTER (WHERE is_usable) AS car,
+                   AVG(motorcycle) FILTER (WHERE is_usable) AS motorcycle,
+                   AVG(bus)        FILTER (WHERE is_usable) AS bus,
+                   AVG(truck)      FILTER (WHERE is_usable) AS truck,
+                   SUM(bus + truck) FILTER (WHERE is_usable)
+                       / NULLIF(SUM(vehicles) FILTER (WHERE is_usable), 0) AS heavy_share,
+                   BOOL_OR(is_night) AS is_night,
+                   COUNT(*) FILTER (WHERE is_usable) >= {MIN_USABLE_PER_HOUR} AS is_reliable
+            FROM silver.images
+            GROUP BY ALL
+        ),
+        profile AS (  -- step 1: typical vehicles for each hour of the day
+            SELECT camera_id, hour, AVG(vehicles) AS typical
+            FROM counts WHERE is_reliable
+            GROUP BY ALL
+        ),
+        baseline AS (  -- step 2: every hour of the day weighs the same
+            SELECT camera_id, AVG(typical) AS baseline_vehicles
+            FROM profile GROUP BY ALL
+        ),
+        weather AS (  -- one row per camera per hour [hour_start, hour_start + 1h)
+            SELECT point_id AS camera_id,
+                   time_local - INTERVAL 1 HOUR AS hour_start,
+                   rain_mm_prev_hour AS rain_mm,
+                   (temp_c + LAG(temp_c) OVER w) / 2 AS temp_c,
+                   (humidity_pct + LAG(humidity_pct) OVER w) / 2 AS humidity_pct
+            FROM silver.weather_hourly
+            WHERE point_type = 'camera'
+            WINDOW w AS (PARTITION BY point_id ORDER BY time_local)
+        )
+        SELECT c.*, b.baseline_vehicles,
+               CASE WHEN c.is_reliable
+                    THEN c.vehicles / NULLIF(b.baseline_vehicles, 0)
+               END AS traffic_index,
+               CASE WHEN c.is_reliable
+                    THEN 1 / sqrt(c.usable_images * b.baseline_vehicles)
+               END AS index_noise,
+               w.rain_mm, w.rain_mm >= {RAIN_MIN_MM} AS is_raining,
+               w.temp_c, w.humidity_pct
+        FROM counts c
+        LEFT JOIN baseline b USING (camera_id)
+        LEFT JOIN weather w USING (camera_id, hour_start)
+    """)
+
+
+def main():
+    con = connect()
+    for name, step in [("camera_hourly", build_camera_hourly)]:
+        step(con)
+        n = con.execute(f"SELECT COUNT(*) FROM gold.{name}").fetchall()[0][0]
+        print(f"  gold.{name}: {n} rows")
+
+
+if __name__ == "__main__":
+    main()
