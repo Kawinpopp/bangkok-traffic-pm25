@@ -6,7 +6,7 @@ alike, and does traffic or rain change PM2.5? Vehicles in 61,319 images from
 DuckLake lakehouse (bronze -> silver -> gold), joined with PM2.5 (OpenAQ) and
 weather (Open-Meteo), and shown in a Streamlit dashboard with an animated map.
 
-**Live dashboard: https://bangkok-traffic-pulse-kpfcm7o3prpwvtratx5uf4.streamlit.app/**
+**Live dashboard: https://bangkok-traffic-pulse-9fhahevrybqqgfvojkb2vm.streamlit.app/**
 
 ## Project structure
 - `data/raw/` images zip and camera list (not in Git)
