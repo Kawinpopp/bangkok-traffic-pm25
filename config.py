@@ -41,3 +41,11 @@ WEATHER_HOURLY_VARS = [
     "wind_speed_10m",
     "wind_direction_10m",
 ]
+
+# Image quality flags
+BLANK_BRIGHTNESS = 250 
+NIGHT_START_HOUR = 19  
+NIGHT_END_HOUR = 6
+
+# PM2.5 daily value: a 24 h average must end within this many hours of midnight
+PM25_MAX_SHIFT_HOURS = 3
