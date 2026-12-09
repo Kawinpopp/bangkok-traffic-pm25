@@ -16,7 +16,7 @@ def main():
                current_timestamp     AS ingested_at
         FROM read_csv('{CCTV_INFO_CSV.as_posix()}', all_varchar = true)
     """)
-    n = con.sql("SELECT COUNT(*) FROM bronze.cameras").fetchone()[0]
+    n = con.execute("SELECT COUNT(*) FROM bronze.cameras").fetchall()[0][0]
     print(f"Loaded {n} cameras into bronze.cameras")
 
 if __name__ == "__main__":

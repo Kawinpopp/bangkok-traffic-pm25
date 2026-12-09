@@ -66,6 +66,16 @@ def build_pm25_hourly(con):
         raise ValueError(f"{bad} PM2.5 rows are not +07:00; "
                          "dropping the zone would shift their hours.")
 
+    dups = con.execute("""
+        SELECT COUNT(*) FROM (
+            SELECT location_id, datetime FROM bronze.openaq_measurements
+            WHERE parameter = 'pm25'
+            GROUP BY ALL HAVING COUNT(*) > 1
+        )
+    """).fetchall()[0][0]
+    if dups:
+        raise ValueError(f"{dups} duplicated PM2.5 readings in bronze; "
+                         "rerun python -m src.collect.scrape_openaq.")
     con.execute("""
         CREATE OR REPLACE TABLE silver.pm25_hourly AS
         SELECT location_id::INTEGER AS station_id,
