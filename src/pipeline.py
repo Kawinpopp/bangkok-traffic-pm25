@@ -25,6 +25,7 @@ STEPS = [
      "bronze.vehicle_counts (slow; resumes where it stopped)"),
     ("build_silver", "src.process.build_silver", "silver.*"),
     ("build_gold", "src.process.build_gold", "gold.*"),
+    ("cluster_cameras", "src.analysis.clusters", "gold.camera_cluster (KMeans)"),
 ]
 NAMES = [name for name, _, _ in STEPS]
 

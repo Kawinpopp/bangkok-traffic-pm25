@@ -56,3 +56,7 @@ RAIN_MIN_MM = 0.5
 # Gold: camera -> PM2.5 station matching
 MIN_STATION_DAYS = 5    
 MAX_STATION_KM = 5.0   
+
+# Road personalities (KMeans), chosen in notebooks/05_road_personalities.ipynb:
+CLUSTER_K = 4
+CLUSTER_SEED = 0
