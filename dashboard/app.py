@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st
 
-from dashboard.tabs import about
+from dashboard.tabs import about, personalities, pulse
 
 st.set_page_config(page_title="Bangkok Traffic Pulse", layout="wide")
 st.title("Bangkok Traffic Pulse")
@@ -22,12 +22,16 @@ with st.sidebar:
         st.cache_data.clear()
     st.caption("Click after running the pipeline again.")
 
-pulse_tab, personality_tab, prediction_tab, pm25_tab, about_tab = st.tabs(
-    ["🫀 Traffic pulse", "🛣️ Road personalities", "🔮 Prediction & rain",
-     "🌫️ PM2.5", "🔍 About the data"])
 
-for tab in (pulse_tab, personality_tab, prediction_tab, pm25_tab):
-    with tab:
-        st.info("Coming soon")
-with about_tab:
-    about.render()
+def coming_soon() -> None:
+    st.info("Coming in the next steps of Lesson 16.")
+
+PAGES = {
+    "Traffic pulse": pulse.render,
+    "Road personalities": personalities.render,
+    "Prediction & rain": coming_soon,
+    "PM2.5": coming_soon,
+    "About the data": about.render,
+}
+page = st.radio("Page", list(PAGES), horizontal=True, label_visibility="collapsed")
+PAGES[page]()

@@ -2,14 +2,13 @@ import pandas as pd
 import streamlit as st
 
 from src.lake import connect
+from src.analysis.maps import pulse_data
 
 PIPELINE_HINT = "Run `python -m src.pipeline` first (see README)."
 
 
 @st.cache_data(ttl=600)
 def query(sql: str, params: tuple = ()):
-    """Run one SELECT; the lake is opened read-only and closed at once,
-    so the pipeline can still write while the dashboard is open."""
     con = connect(read_only=True)
     try:
         return con.execute(sql, list(params)).df()
@@ -21,7 +20,7 @@ def query(sql: str, params: tuple = ()):
 def existing_tables():
     try:
         con = connect(read_only=True)
-    except Exception:          # no lake at all yet
+    except Exception:         
         return set()
     try:
         rows = con.execute("""
@@ -40,3 +39,7 @@ def require(*tables: str):
         st.warning(f"Missing tables: {', '.join(missing)}. {PIPELINE_HINT}")
         return False
     return True
+
+@st.cache_data(ttl=600)
+def pulse(day_type: str):
+    return pulse_data(day_type)
