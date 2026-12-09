@@ -62,6 +62,20 @@ def build_camera_hourly(con):
     """)
 
 
+def build_camera_profile(con):
+    con.execute("""
+        CREATE OR REPLACE TABLE gold.camera_profile AS
+        SELECT camera_id,
+               CASE WHEN weekday >= 6 THEN 'weekend' ELSE 'weekday' END AS day_type,
+               hour,
+               AVG(traffic_index) AS traffic_index,
+               AVG(vehicles) AS vehicles,
+               COUNT(*) AS days
+        FROM gold.camera_hourly
+        WHERE is_reliable
+        GROUP BY ALL
+    """)
+
 def build_camera_station(con):
     cameras = con.execute("SELECT camera_id, lat, lon FROM silver.cameras").df()
     stations = con.execute(f"""
@@ -87,8 +101,9 @@ def build_camera_station(con):
         con.unregister("pairs")
 
 
-STEPS = [
+STEPS = [ 
     ("camera_hourly", build_camera_hourly),
+    ("camera_profile", build_camera_profile),
     ("camera_station", build_camera_station),
 ]
 

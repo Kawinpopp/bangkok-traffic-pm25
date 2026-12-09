@@ -10,26 +10,20 @@ DAY_TYPES = ("weekday", "weekend")
 INDEX_RANGE = (0.4, 1.6)
 
 
-def pulse_data(day_type: str = "weekday") -> pd.DataFrame:
-    # Mean traffic_index per camera and hour over all weekdays or weekend days.
-
+def pulse_data(day_type: str = "weekday"):
     if day_type not in DAY_TYPES:
         raise ValueError(f"day_type must be one of {DAY_TYPES}, not {day_type!r}")
-    weekend = day_type == "weekend"
 
     con = connect(read_only=True)
     try:
         data = con.execute("""
-            SELECT h.camera_id, c.name, c.lat, c.lon, h.hour,
-                   AVG(h.traffic_index) AS traffic_index,
-                   AVG(h.vehicles) AS vehicles,
-                   COUNT(*) AS days
-            FROM gold.camera_hourly h
+            SELECT p.camera_id, c.name, c.lat, c.lon, p.hour,
+                   p.traffic_index, p.vehicles, p.days
+            FROM gold.camera_profile p
             JOIN silver.cameras c USING (camera_id)
-            WHERE h.is_reliable AND (h.weekday >= 6) = ?
-            GROUP BY ALL
-            ORDER BY h.hour, h.camera_id
-        """, [weekend]).df()
+            WHERE p.day_type = ?
+            ORDER BY p.hour, p.camera_id
+        """, [day_type]).df()
     finally:
         con.close()
 
