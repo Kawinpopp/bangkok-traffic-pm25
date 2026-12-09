@@ -9,3 +9,5 @@ streamlit==1.68.0
 ultralytics==8.4.230
 ultralytics-platform==0.1.141
 ultralytics-thop==2.2.5
+nbformat==5.11.1
+plotly==7.2.0
