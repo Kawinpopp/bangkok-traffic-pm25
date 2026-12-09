@@ -31,12 +31,27 @@ Create and activate a Python 3.12 environment, then
 pip install -r requirements.txt
 ```
 
-Run all commands from the project root folder.
+## Run everything (pipeline)
 
-Create the data lake:
 ```bash
-python -m src.lake
+python -m src.pipeline
 ```
+
+Builds the whole lake from the raw files: bronze -> silver -> gold
+
+Order of the steps:
+
+    1 load_cameras            bronze.cameras
+    2 index_images            bronze.cctv_images
+    3 check_openaq_locations  bronze.openaq_locations   (internet)
+    4 scrape_openaq           bronze.openaq_measurements (internet)
+    5 scrape_weather          bronze.weather_hourly     (internet; needs 1, 3)
+    6 count_vehicles          bronze.vehicle_counts     (slow; resumes)
+    7 build_silver            silver.*
+    8 build_gold              gold.*
+
+Every step can be rerun safely (same result, no duplicates).
+Steps 3-5 download again on every run; skip them if nothing changed.
 
 ## Dashboard
 
