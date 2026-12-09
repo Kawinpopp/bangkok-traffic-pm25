@@ -28,6 +28,7 @@ STEPS = [
     ("cluster_cameras", "src.analysis.clusters", "gold.camera_cluster (KMeans)"),
     ("predict_traffic", "src.analysis.predict", "gold.prediction_scores, gold.rain_effect, gold.rain_effect_by_day"),
     ("pm25_traffic", "src.analysis.pm25", "gold.pm25_traffic_tests"),
+    ("export_snapshot", "src.process.export_snapshot", "dashboard/snapshot/*.parquet (for the online dashboard)"),
 ]
 NAMES = [name for name, _, _ in STEPS]
 
