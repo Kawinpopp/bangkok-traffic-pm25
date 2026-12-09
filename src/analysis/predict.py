@@ -28,6 +28,7 @@ def load_data(con):
                rain_mm, temp_c, humidity_pct
         FROM gold.camera_hourly
         WHERE is_reliable AND hour < ?
+        ORDER BY camera_id, date, hour
     """, [NIGHT_START_HOUR]).df()
     data["is_weekend"] = (data["weekday"] >= 6).astype(int)
     return data

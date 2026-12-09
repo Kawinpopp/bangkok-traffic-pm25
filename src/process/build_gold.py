@@ -1,6 +1,6 @@
 """Silver -> gold"""
 from config import (MAX_STATION_KM, MIN_STATION_DAYS, MIN_USABLE_PER_HOUR,
-                    RAIN_MIN_MM)
+                    NIGHT_START_HOUR, RAIN_MIN_MM)
 from src.geo import nearest
 from src.lake import connect
 
@@ -100,11 +100,42 @@ def build_camera_station(con):
     finally:
         con.unregister("pairs")
 
+def build_station_daily(con):
+    con.execute(f"""
+        CREATE OR REPLACE TABLE gold.station_daily AS
+        WITH traffic AS (
+            SELECT s.station_id, h.date,
+                   AVG(h.traffic_index) AS traffic_index,
+                   AVG(h.heavy_share) AS heavy_share,
+                   COUNT(DISTINCT h.camera_id) AS cameras
+            FROM gold.camera_hourly h
+            JOIN gold.camera_station s USING (camera_id)
+            WHERE s.within_range AND h.is_reliable AND h.hour < {NIGHT_START_HOUR}
+            GROUP BY ALL
+        ),
+        weather AS (
+            SELECT point_id AS station_id,
+                   CAST(time_local - INTERVAL 1 HOUR AS DATE) AS date,
+                   SUM(rain_mm_prev_hour) AS rain_mm,
+                   AVG(wind_kmh) AS wind_kmh
+            FROM silver.weather_hourly
+            WHERE point_type = 'station'
+            GROUP BY ALL
+        )
+        SELECT p.station_id, p.date, p.pm25_24h, p.shift_hours,
+               t.traffic_index, t.heavy_share, t.cameras,
+               w.rain_mm, w.wind_kmh
+        FROM silver.pm25_daily p
+        JOIN traffic t USING (station_id, date)
+        LEFT JOIN weather w USING (station_id, date)
+        WHERE p.pm25_24h IS NOT NULL
+    """)
 
-STEPS = [ 
+STEPS = [  
     ("camera_hourly", build_camera_hourly),
     ("camera_profile", build_camera_profile),
     ("camera_station", build_camera_station),
+    ("station_daily", build_station_daily),
 ]
 
 

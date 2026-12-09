@@ -51,6 +51,7 @@ Order of the steps:
     8 build_gold              gold.*
     9 cluster_cameras         gold.camera_cluster       (KMeans road personalities)
    10 predict_traffic         gold.prediction_scores, gold.rain_effect*
+   11 pm25_traffic            gold.pm25_traffic_tests
 
 Every step can be rerun safely (same result, no duplicates).
 Steps 3-5 download again on every run; skip them if nothing changed.
