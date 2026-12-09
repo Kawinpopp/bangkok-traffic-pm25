@@ -21,16 +21,6 @@ def build_cameras(con):
     """)
 
 def build_images(con):
-    """One row per image with counts and quality flags.
-
-    Flags (see docs/data_notes.md, "Image quality"):
-      is_blank  - white frame from the daily system restart (no information)
-      is_stale  - frozen camera: brightness EXACTLY equals the previous normal
-                  image of the same camera (md5 fails: files are re-encoded)
-      is_night  - by clock time; brightness cannot separate night
-      is_usable - counted, not blank, not stale (use this for averages)
-    taken_at is Bangkok local time (no time zone stored).
-    """
     con.execute(f"""
         CREATE OR REPLACE TABLE silver.images AS
         WITH base AS (
