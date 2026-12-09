@@ -1,10 +1,11 @@
-# Bangkok traffic vs PM 2.5
+# Bangkok Traffic Pulse
 
-Does heavy traffic (especially trucks and buses) make air worse near Bangkok roads?
+How does Bangkok's traffic rise and fall through the day, which roads behave
+alike, and does traffic or rain change PM2.5? Vehicles in 61,319 images from
+100 BMA CCTV cameras (25-31 Aug 2026) are counted with YOLO, cleaned in a
+DuckLake lakehouse (bronze -> silver -> gold), joined with PM2.5 (OpenAQ) and
+weather (Open-Meteo), and shown in a Streamlit dashboard with an animated map.
 
-Vehicles are counted in Bangkok CCTV images and joined with PM2.5, weather,
-and road data from free public APIs. Data is stored in a DuckLake lakehouse
-using medallion architecture (bronze, silver, gold).
 
 ## Project structure
 - `data/raw/` images zip and camera list (not in Git)
@@ -15,12 +16,13 @@ using medallion architecture (bronze, silver, gold).
 - `notebooks/` exploration
 - `dashboard/` dashboard app
 
-## Data
+## Data sources (all free, no API key)
 
-### Class dataset (manual download)
-
-Download both files from the course (2110403 DSDE) Google Drive into
-`data/raw/`.
+| Source | What | How |
+|---|---|---|
+| Class dataset (2110403 DSDE) | 61,319 CCTV images + camera list | files in `data/raw/` |
+| [OpenAQ archive](https://openaq.org) (AWS S3, public) | PM2.5 of 24 stations | `src/collect/scrape_openaq.py` |
+| [Open-Meteo archive](https://open-meteo.com) | hourly weather per camera and station | `src/collect/scrape_weather.py` |
 
 
 ## Setup
@@ -29,7 +31,11 @@ Create and activate a Python 3.12 environment, then
 
 ```bash
 pip install -r requirements.txt
-```
+
+Put the class files in `data/raw/` (data/ is not in git):
+
+    data/raw/cctv_images.zip
+    data/raw/cctv_info.csv```
 
 ## Run everything (pipeline)
 
@@ -61,3 +67,17 @@ Steps 3-5 download again on every run; skip them if nothing changed.
 ```bash
 streamlit run dashboard/app.py
 ```
+
+## Project structure
+
+    config.py              every setting and threshold, with the reason
+    src/
+      lake.py              connect to the DuckLake lake
+      geo.py               distances, nearest point
+      pipeline.py          runs all steps in order
+      collect/             raw data -> bronze
+      process/             YOLO counts, bronze -> silver -> gold
+      analysis/            maps, KMeans, prediction, PM2.5 tests -> gold
+    dashboard/             Streamlit app (one file per tab in tabs/)
+    notebooks/             exploration, in order 01 -> 07
+    data/                  raw files and the lake (not in git)
