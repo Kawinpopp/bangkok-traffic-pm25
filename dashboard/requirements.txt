@@ -1,0 +1,5 @@
+duckdb==2.0.1
+pandas==3.1.2
+plotly==7.2.0
+pydeck==0.9.3
+streamlit==1.68.0
