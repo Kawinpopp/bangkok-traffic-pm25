@@ -1,24 +1,24 @@
-"""Bronze -> silver: typed, cleaned, one clear meaning per column.
-"""
-from config import (BLANK_BRIGHTNESS, NIGHT_END_HOUR, NIGHT_START_HOUR, PM25_MAX_SHIFT_HOURS)
+"""Bronze -> silver"""
+from config import (BLANK_BRIGHTNESS, NIGHT_END_HOUR, NIGHT_START_HOUR,
+                    PM25_MAX_SHIFT_HOURS)
 from src.lake import connect
 
-def build_cameras(con):
+
+def build_cameras(con) -> None:
     con.execute("""
         CREATE OR REPLACE TABLE silver.cameras AS
-        SELECT camera_id::INTEGER    AS camera_id,
-               CASE
-                   WHEN location_en IS NULL
-                     OR TRIM(location_en) IN ('', '0', 'connect BMAcctv')
-                   THEN location
-                   ELSE regexp_replace(TRIM(location_en), '^[0-9]+/[0-9]+ +', '')
-               END                   AS name,
-               location              AS name_th,
-               latitude::DOUBLE      AS lat,
-               longitude::DOUBLE     AS lon,
-               image_count::INTEGER  AS image_count
+        SELECT camera_id::INTEGER AS camera_id,
+               CASE WHEN location_en IS NULL OR TRIM(location_en) IN ('', '0', 'connect BMAcctv')
+                    THEN location
+                    ELSE regexp_replace(TRIM(location_en), '^[0-9]+/[0-9]+ +', '')
+               END AS name,
+               location AS name_th,
+               latitude::DOUBLE AS lat,
+               longitude::DOUBLE AS lon,
+               image_count::INTEGER AS image_count
         FROM bronze.cameras
     """)
+
 
 def build_images(con):
     con.execute(f"""
@@ -56,6 +56,7 @@ def build_images(con):
         FROM flagged
     """)
 
+
 def build_pm25_hourly(con):
     bad = con.execute("""
         SELECT COUNT(*) FROM bronze.openaq_measurements
@@ -74,7 +75,8 @@ def build_pm25_hourly(con):
         WHERE parameter = 'pm25'
     """)
 
-def build_pm25_daily(con) -> None:
+
+def build_pm25_daily(con):
     earliest = 24 - PM25_MAX_SHIFT_HOURS
     con.execute(f"""
         CREATE OR REPLACE TABLE silver.pm25_daily AS
@@ -104,6 +106,31 @@ def build_pm25_daily(con) -> None:
         LEFT JOIN best b USING (station_id, date)
     """)
 
+
+def build_stations(con):
+    con.execute("""
+        CREATE OR REPLACE TABLE silver.stations AS
+        WITH hourly AS (
+            SELECT station_id, COUNT(pm25_24h) AS hours_reported
+            FROM silver.pm25_hourly GROUP BY ALL
+        ),
+        daily AS (
+            SELECT station_id, COUNT(*) AS days, COUNT(pm25_24h) AS days_with_value
+            FROM silver.pm25_daily GROUP BY ALL
+        )
+        SELECT l.location_id::INTEGER AS station_id,
+               l.name,
+               l.lat::DOUBLE AS lat,
+               l.lon::DOUBLE AS lon,
+               h.hours_reported,
+               d.days,
+               d.days_with_value
+        FROM bronze.openaq_locations l
+        JOIN hourly h ON h.station_id = l.location_id::INTEGER
+        JOIN daily d ON d.station_id = h.station_id
+    """)
+
+
 def build_weather_hourly(con):
     con.execute("""
         CREATE OR REPLACE TABLE silver.weather_hourly AS
@@ -120,15 +147,24 @@ def build_weather_hourly(con):
         FROM bronze.weather_hourly
     """)
 
+
+STEPS = [  
+    ("cameras", build_cameras),
+    ("images", build_images),
+    ("pm25_hourly", build_pm25_hourly),
+    ("pm25_daily", build_pm25_daily),
+    ("stations", build_stations),
+    ("weather_hourly", build_weather_hourly),
+]
+
+
 def main():
     con = connect()
-    for name, step in [("cameras", build_cameras), ("images", build_images),
-                       ("pm25_hourly", build_pm25_hourly),
-                       ("pm25_daily", build_pm25_daily),
-                       ("weather_hourly", build_weather_hourly)]:
+    for name, step in STEPS:
         step(con)
         n = con.execute(f"SELECT COUNT(*) FROM silver.{name}").fetchall()[0][0]
         print(f"  silver.{name}: {n} rows")
+
 
 if __name__ == "__main__":
     main()

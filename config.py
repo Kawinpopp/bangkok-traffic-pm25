@@ -52,3 +52,7 @@ PM25_MAX_SHIFT_HOURS = 3
 
 MIN_USABLE_PER_HOUR = 3
 RAIN_MIN_MM = 0.5
+
+# Gold: camera -> PM2.5 station matching
+MIN_STATION_DAYS = 5    
+MAX_STATION_KM = 5.0   

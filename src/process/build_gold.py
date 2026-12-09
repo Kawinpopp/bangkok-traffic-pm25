@@ -1,5 +1,7 @@
 """Silver -> gold"""
-from config import MIN_USABLE_PER_HOUR, RAIN_MIN_MM
+from config import (MAX_STATION_KM, MIN_STATION_DAYS, MIN_USABLE_PER_HOUR,
+                    RAIN_MIN_MM)
+from src.geo import nearest
 from src.lake import connect
 
 
@@ -60,9 +62,40 @@ def build_camera_hourly(con):
     """)
 
 
+def build_camera_station(con):
+    cameras = con.execute("SELECT camera_id, lat, lon FROM silver.cameras").df()
+    stations = con.execute(f"""
+        SELECT station_id, lat, lon FROM silver.stations
+        WHERE days_with_value >= {MIN_STATION_DAYS}
+    """).df()
+
+    pairs = nearest(cameras, stations, "station_id")
+    pairs = pairs.rename(columns={"nearest_station_id": "station_id",
+                                  "nearest_km": "distance_km"})
+
+    con.register("pairs", pairs[["camera_id", "station_id", "distance_km"]])
+    try:
+        con.execute(f"""
+            CREATE OR REPLACE TABLE gold.camera_station AS
+            SELECT camera_id::INTEGER AS camera_id,
+                   station_id::INTEGER AS station_id,
+                   distance_km,
+                   distance_km <= {MAX_STATION_KM} AS within_range
+            FROM pairs
+        """)
+    finally:
+        con.unregister("pairs")
+
+
+STEPS = [
+    ("camera_hourly", build_camera_hourly),
+    ("camera_station", build_camera_station),
+]
+
+
 def main():
     con = connect()
-    for name, step in [("camera_hourly", build_camera_hourly)]:
+    for name, step in STEPS:
         step(con)
         n = con.execute(f"SELECT COUNT(*) FROM gold.{name}").fetchall()[0][0]
         print(f"  gold.{name}: {n} rows")
